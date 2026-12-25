@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_import"
+        android:shortcutId="shortcut_import"
+        android:shortcutLongLabel="@string/shortcut_import_long"
+        android:shortcutShortLabel="@string/shortcut_import_short">
+        <intent
+            android:action="com.videoplayer.local.action.IMPORT_VIDEO"
+            android:targetClass="com.videoplayer.local.MainActivity"
+            android:targetPackage="com.videoplayer.local" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_dir"
+        android:shortcutId="shortcut_add_dir"
+        android:shortcutLongLabel="@string/shortcut_dir_long"
+        android:shortcutShortLabel="@string/shortcut_dir_short">
+        <intent
+            android:action="com.videoplayer.local.action.ADD_DIRECTORY"
+            android:targetClass="com.videoplayer.local.MainActivity"
+            android:targetPackage="com.videoplayer.local" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_link"
+        android:shortcutId="shortcut_open_link"
+        android:shortcutLongLabel="@string/shortcut_link_long"
+        android:shortcutShortLabel="@string/shortcut_link_short">
+        <intent
+            android:action="com.videoplayer.local.action.OPEN_LINK"
+            android:targetClass="com.videoplayer.local.MainActivity"
+            android:targetPackage="com.videoplayer.local" />
+    </shortcut>
+</shortcuts>

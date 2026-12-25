@@ -1,0 +1,28 @@
+# 经典安卓版本兼容（兼容 Android 1.0 ~ 4.4）
+
+独立的老系统兼容构建，**只使用 Android 1.0（API 1）就存在的框架接口**（Activity / ListView / Spinner / AlertDialog / VideoView / MediaPlayer / SharedPreferences / org.json），无 AndroidX、无 Media3、无 Kotlin、无原生库，单 dex 约 25 KB。
+
+- 包名：`com.videoplayer.legacy`（可与主版本共存）
+- `minSdk = 1`，`targetSdk = 19`
+
+## 已实现（尽量与主版本对齐）
+
+- **分组**：Spinner 切换分组；菜单：新建 / 重命名 / 删除分组（删除不影响文件）
+- **目录绑定分组**：菜单「添加目录」输入路径（默认 `/sdcard`），绑定到当前分组；递归扫描常见视频后缀；刷新
+- **搜索**：按文件名实时过滤
+- **长按多选 → 移出所选（仅本组隐藏）**：只在该分组不显示，文件与其他分组不受影响；「恢复隐藏」清除当前分组隐藏列表；返回键取消选择
+- **播放页**：`VideoView` + `MediaController`（播放/暂停/拖动为系统控件）、标题/序号、上一个、下一个、选集（列表跳转）、播完自动下一个、记住每个视频的播放进度、退出自动暂停
+
+## 受系统能力限制的差异
+
+- 没有 SAF → 不支持系统文件选择器「导入视频」，目录用输入路径代替
+- 老系统没有 Media3：无 HLS、外挂字幕、倍速（`setPlaybackParams` 是 API23+）、后台媒体会话通知 / 灵动岛、封面缩略图
+- 没有启动动画、手势调亮度/音量、双击播放暂停、属性查看、浏览器外链页、桌面快捷方式
+
+## 构建
+
+```bash
+./gradlew :app:assembleDebug
+```
+
+产物：`app/build/outputs/apk/debug/app-debug.apk`（已复制为 `视频播放器-经典版v1.0.0.apk`）
