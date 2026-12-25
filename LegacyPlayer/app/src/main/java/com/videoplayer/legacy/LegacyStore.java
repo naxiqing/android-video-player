@@ -14,6 +14,7 @@ public class LegacyStore {
     public static class Entry {
         public String uri;
         public String title;
+        public long size;
     }
 
     public static class Group {
@@ -56,6 +57,7 @@ public class LegacyStore {
                         Entry en = new Entry();
                         en.uri = eo.optString("uri");
                         en.title = eo.optString("title");
+                        en.size = eo.optLong("size");
                         g.entries.add(en);
                     }
                 }
@@ -84,6 +86,7 @@ public class LegacyStore {
                     JSONObject eo = new JSONObject();
                     eo.put("uri", en.uri);
                     eo.put("title", en.title);
+                    eo.put("size", en.size);
                     e.put(eo);
                 }
                 o.put("entries", e);

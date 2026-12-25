@@ -5,6 +5,12 @@
 - 包名：`com.videoplayer.legacy`（可与主版本共存）
 - `minSdk = 1`，`targetSdk = 19`
 
+## v1.2.0 更新
+
+- 列表项加**预览封面**（`MediaMetadataRetriever` 截帧，仅 Android 2.3.3 / API 10+；独立 `LegacyThumbs` 类按需加载）与 **时长 · 大小** 副标题
+- 导入的 SAF 文件用 `_display_name` 查询真实标题（之前误把文档 ID 当标题），并记录 `_size`；旧版存错的标题打开时会自动纠正
+- 缩略图后台线程池加载（2 线程）+ 内存缓存，加载完自动刷新列表
+
 ## v1.1.0 更新
 
 - 新设备不再依赖实体菜单键：主界面加上屏幕按钮（新建分组 / 添加目录 / 导入视频 / 刷新 / 更多），带菜单键的老机仍同时保留 OptionsMenu

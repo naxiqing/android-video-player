@@ -22,8 +22,16 @@ import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.os.Handler;
+import android.view.Gravity;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 import java.io.File;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -64,23 +72,61 @@ public class LegacyMainActivity extends Activity {
     private int currentGroupIndex = -1;
     private boolean selectionMode = false;
     private boolean spinnerReady = false;
+    private final HashMap<String, LegacyThumbs.Info> infoCache = new HashMap<String, LegacyThumbs.Info>();
+    private final HashSet<String> infoLoading = new HashSet<String>();
+    private final Handler uiHandler = new Handler();
+    private final ExecutorService thumbPool = Executors.newFixedThreadPool(2);
 
     private final BaseAdapter adapter = new BaseAdapter() {
         public int getCount() { return listData.size(); }
         public Object getItem(int position) { return listData.get(position); }
         public long getItemId(int position) { return position; }
         public View getView(int position, View convertView, ViewGroup parent) {
-            TextView tv = (TextView) (convertView != null ? convertView : new TextView(LegacyMainActivity.this));
             Item it = listData.get(position);
-            String prefix = "";
-            if (selectionMode) {
-                prefix = selected.contains(it.key) ? "[✓] " : "[   ] ";
+            LinearLayout row = new LinearLayout(LegacyMainActivity.this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(8), dp(6), dp(8), dp(6));
+
+            ImageView iv = new ImageView(LegacyMainActivity.this);
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(96), dp(54));
+            iv.setLayoutParams(ilp);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setBackgroundColor(0xFF333333);
+            LegacyThumbs.Info info = infoCache.get(it.key);
+            if (info != null && info.thumb != null) iv.setImageBitmap(info.thumb);
+            row.addView(iv);
+
+            LinearLayout col = new LinearLayout(LegacyMainActivity.this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.weight = 1f;
+            clp.leftMargin = dp(10);
+            col.setLayoutParams(clp);
+
+            TextView title = new TextView(LegacyMainActivity.this);
+            String prefix = selectionMode ? (selected.contains(it.key) ? "[✓] " : "[   ] ") : "";
+            title.setText(prefix + it.title);
+            title.setTextSize(15);
+            title.setTextColor(0xFFFFFFFF);
+            title.setSingleLine(true);
+            col.addView(title);
+
+            TextView sub = new TextView(LegacyMainActivity.this);
+            StringBuilder sb = new StringBuilder();
+            if (info != null && info.durationMs > 0) sb.append(durationOf(info.durationMs));
+            if (it.size > 0) {
+                if (sb.length() > 0) sb.append(" · ");
+                sb.append(sizeOf(it.size));
             }
-            String sub = it.size > 0 ? "\n" + sizeOf(it.size) : "";
-            tv.setText(prefix + it.title + sub);
-            tv.setTextSize(15);
-            tv.setPadding(12, 10, 12, 10);
-            return tv;
+            sub.setText(sb.toString());
+            sub.setTextSize(12);
+            sub.setTextColor(0xFFAAAAAA);
+            col.addView(sub);
+
+            row.addView(col);
+            if (LegacyStore.sdkInt() >= 10) requestInfo(it);
+            return row;
         }
     };
 
@@ -444,11 +490,12 @@ public class LegacyMainActivity extends Activity {
             if (!exists) {
                 LegacyStore.Entry en = new LegacyStore.Entry();
                 en.uri = s;
-                String seg = u.getLastPathSegment();
-                String title = (seg != null && seg.length() > 0) ? seg : "视频";
+                String[] ns = queryNameSize(u);
+                String title = ns[0].length() > 0 ? ns[0] : (u.getLastPathSegment() != null ? u.getLastPathSegment() : "视频");
                 int dot = title.lastIndexOf('.');
                 if (dot > 0) title = title.substring(0, dot);
                 en.title = title;
+                try { en.size = Long.parseLong(ns[1]); } catch (Exception ex) { en.size = 0; }
                 g.entries.add(en);
                 added++;
             }
@@ -544,8 +591,25 @@ public class LegacyMainActivity extends Activity {
                     listData.add(it);
                 }
             }
+            boolean titleFixed = false;
             for (int i = 0; i < g.entries.size(); i++) {
                 LegacyStore.Entry en = g.entries.get(i);
+                // 旧版导入时把文档 ID 当标题了（含 "/" 或 "primary:" 开头）：重新查真实显示名并补大小
+                if (en.title.length() == 0 || en.title.indexOf('/') >= 0 || en.title.startsWith("primary:")) {
+                    String[] ns = queryNameSize(Uri.parse(en.uri));
+                    if (ns[0].length() > 0) {
+                        String t = ns[0];
+                        int dot = t.lastIndexOf('.');
+                        if (dot > 0) t = t.substring(0, dot);
+                        en.title = t;
+                        titleFixed = true;
+                    }
+                    try {
+                        if (en.size == 0) en.size = Long.parseLong(ns[1]);
+                        titleFixed = true;
+                    } catch (Exception ex) {
+                    }
+                }
                 if (g.hidden.contains(en.uri)) continue;
                 if (q.length() > 0 && !en.title.toLowerCase().contains(q)) continue;
                 boolean exists = false;
@@ -556,11 +620,12 @@ public class LegacyMainActivity extends Activity {
                     Item it = new Item();
                     it.key = en.uri;
                     it.title = en.title;
-                    it.size = 0;
+                    it.size = en.size;
                     it.isUri = true;
                     listData.add(it);
                 }
             }
+            if (titleFixed) LegacyStore.saveGroups(this, groups);
             Collections.sort(listData, new Comparator<Item>() {
                 public int compare(Item a, Item b) {
                     return a.title.compareToIgnoreCase(b.title);
@@ -591,6 +656,62 @@ public class LegacyMainActivity extends Activity {
         selected.clear();
         adapter.notifyDataSetChanged();
         updateSummary();
+    }
+
+    // ---------- 缩略图 / 时长 / 标题 ----------
+
+    private void requestInfo(final Item it) {
+        if (infoCache.containsKey(it.key) || infoLoading.contains(it.key)) return;
+        infoLoading.add(it.key);
+        final android.content.Context app = getApplicationContext();
+        thumbPool.execute(new Runnable() {
+            public void run() {
+                final LegacyThumbs.Info info = LegacyThumbs.load(app, it.key, it.isUri);
+                uiHandler.post(new Runnable() {
+                    public void run() {
+                        infoLoading.remove(it.key);
+                        infoCache.put(it.key, info);
+                        if (!isFinishing()) adapter.notifyDataSetChanged();
+                    }
+                });
+            }
+        });
+    }
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density);
+    }
+
+    private static String durationOf(long ms) {
+        long total = ms / 1000;
+        long h = total / 3600;
+        long m = (total % 3600) / 60;
+        long s = total % 60;
+        if (h > 0) return h + ":" + two(m) + ":" + two(s);
+        return two(m) + ":" + two(s);
+    }
+
+    private static String two(long v) {
+        return v < 10 ? "0" + v : "" + v;
+    }
+
+    /** 查询 content URI 的显示名与大小（ContentResolver.query + _display_name/_size 列名，API 1 可用）。 */
+    private String[] queryNameSize(Uri u) {
+        String[] r = new String[]{"", "0"};
+        Cursor c = null;
+        try {
+            c = getContentResolver().query(u, new String[]{"_display_name", "_size"}, null, null, null);
+            if (c != null && c.moveToFirst()) {
+                int ni = c.getColumnIndex("_display_name");
+                if (ni >= 0 && !c.isNull(ni)) r[0] = c.getString(ni);
+                int si = c.getColumnIndex("_size");
+                if (si >= 0 && !c.isNull(si)) r[1] = "" + c.getLong(si);
+            }
+        } catch (Exception e) {
+        } finally {
+            if (c != null) try { c.close(); } catch (Exception e) { }
+        }
+        return r;
     }
 
     private void openPlayer(int position) {
