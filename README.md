@@ -5,7 +5,7 @@
 | 版本 | 目录 | 最低系统 | 技术栈 | APK |
 |---|---|---|---|---|
 | **标准版**（推荐） | [`VideoPlayer/`](VideoPlayer/) | Android 5.0（API 21+） | Kotlin · AndroidX · Media3 ExoPlayer · Material 3 | `视频播放器-v1.19.2.apk` |
-| **经典安卓版本兼容** | [`LegacyPlayer/`](LegacyPlayer/) | Android 1.0 ~ 4.4（API 1 ~ 19） | 纯 Java · 仅系统框架 API（VideoView/MediaPlayer） | `经典安卓版本兼容-v1.0.0.apk` |
+| **经典安卓版本兼容** | [`经典安卓版本兼容/`](经典安卓版本兼容/) | Android 1.0 ~ 4.4（API 1 ~ 19） | 纯 Java · 仅系统框架 API（VideoView/MediaPlayer） | `LegacyCompat-Android1-4.4-v1.5.0.apk`（发布页显示名“经典安卓版本兼容-v1.5.0.apk”） |
 
 两个版本包名不同（`com.videoplayer.local` / `com.videoplayer.legacy`），可同时安装。
 
@@ -29,7 +29,7 @@ Kotlin + AndroidX Media3（ExoPlayer）实现，原生 XML 布局，支持动态
 
 **详情与权限说明见 [VideoPlayer/README.md](VideoPlayer/README.md)。**
 
-## 经典安卓版本兼容 · LegacyPlayer（Android 1.0 ~ 4.4）
+## 经典安卓版本兼容 · 经典安卓版本兼容/（Android 1.0 ~ 4.4）
 
 独立老系统构建，只用 API 1 就存在的框架接口（Activity / ListView / Spinner / AlertDialog / OptionsMenu / VideoView / MediaPlayer / MediaController / SharedPreferences / org.json），无 AndroidX、无 Kotlin、无原生库，单 dex 约 25 KB；`minSdk = 1`，`targetSdk = 19`。
 
@@ -40,7 +40,7 @@ Kotlin + AndroidX Media3（ExoPlayer）实现，原生 XML 布局，支持动态
 - 播放页：VideoView + MediaController、上一个/下一个、选集、播完自动下一个、记住进度、退出自动暂停
 
 **受系统能力限制的差异**：无 SAF 导入（改填路径）、无 HLS/字幕/倍速、无媒体通知/灵动岛、无缩略图、无启动动画与手势等 API 21+ 能力。
-详见 [LegacyPlayer/README.md](LegacyPlayer/README.md)。
+详见 [经典安卓版本兼容/README.md](经典安卓版本兼容/README.md)。
 
 ---
 
@@ -50,7 +50,7 @@ Kotlin + AndroidX Media3（ExoPlayer）实现，原生 XML 布局，支持动态
 
 ```bash
 cd VideoPlayer   && ./gradlew :app:assembleDebug   # 标准版
-cd LegacyPlayer  && ./gradlew :app:assembleDebug   # 经典安卓版本兼容
+cd 经典安卓版本兼容 && ./gradlew :app:assembleDebug   # 经典安卓版本兼容
 ```
 
 APK 输出于各自 `app/build/outputs/apk/debug/app-debug.apk`。
@@ -61,7 +61,7 @@ APK 输出于各自 `app/build/outputs/apk/debug/app-debug.apk`。
 .
 ├── README.md
 ├── VideoPlayer/     # 标准版工程（Kotlin + Media3，详见其 README）
-└── LegacyPlayer/    # 经典安卓版本兼容（纯 Java，API 1+）
+└── 经典安卓版本兼容/    # 经典安卓版本兼容（纯 Java，API 1+；应用名“视频播放器-安卓经典版本兼容”，桌面名“视频播放器”）
 ```
 
 ## 致谢与声明

@@ -12,7 +12,8 @@
         <activity
             android:name=".LegacyMainActivity"
             android:exported="true"
-            android:label="@string/app_name">
+            android:label="@string/launcher_name"
+            android:windowSoftInputMode="stateHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

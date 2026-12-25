@@ -134,6 +134,7 @@ public class LegacyMainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        findViewById(R.id.mainLayout).requestFocus();
         searchInput = (EditText) findViewById(R.id.searchInput);
         groupSpinner = (Spinner) findViewById(R.id.groupSpinner);
         summary = (TextView) findViewById(R.id.summary);

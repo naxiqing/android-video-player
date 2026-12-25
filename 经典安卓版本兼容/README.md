@@ -5,6 +5,11 @@
 - 包名：`com.videoplayer.legacy`（可与主版本共存）
 - `minSdk = 1`，`targetSdk = 19`
 
+## v1.5.0 更新
+
+- 启动时不再自动弹出输入法：主根布局 `focusableInTouchMode` 抢初始焦点 + 清单 `windowSoftInputMode="stateHidden"` + 代码 `requestFocus`
+- 应用名改为「视频播放器-安卓经典版本兼容」；桌面图标只显示「视频播放器」（Activity label 单独指定）
+
 ## v1.4.0 更新
 
 - 加上与现代版同款的「一镜到底」启动动画：白帧 → 1px 种子长出 → 放大铺满 → 停留 → 弧线飞到标题左侧 → 白底/内容淡入 → 竖线点动成线 → 滑到右端 → 折返逐字(从右到左)揭示标题 → 收点淡出
