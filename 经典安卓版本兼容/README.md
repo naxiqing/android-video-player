@@ -5,6 +5,10 @@
 - 包名：`com.videoplayer.legacy`（可与主版本共存）
 - `minSdk = 1`，`targetSdk = 19`
 
+## v1.7.0 更新
+
+- 修复启动闪黑：系统启动预览窗口（首帧前）改为纯白帧（`LegacyTheme.windowBackground=white`），与启动动画白帧无缝；主界面自加黑底保持深色 UI；播放页单独用黑底主题（`LegacyPlayerTheme`）避免进播放页白闪
+
 ## v1.6.0 更新
 
 - 封面/时长增加**磁盘缓存**（`cacheDir/thumbs/<md5>.jpg` + `.meta`）：第二次启动直接读图，不再每次重建缩略图；截帧失败不落盘、下次可重试
