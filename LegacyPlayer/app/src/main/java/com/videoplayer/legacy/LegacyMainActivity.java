@@ -206,6 +206,13 @@ public class LegacyMainActivity extends Activity {
         groups.addAll(LegacyStore.loadGroups(this));
         dirs.addAll(LegacyStore.loadDirs(this));
         refreshSpinner();
+        LegacySplash.play(this, savedInstanceState == null);
+    }
+
+    @Override
+    protected void onDestroy() {
+        LegacySplash.cancel();
+        super.onDestroy();
     }
 
     @Override
