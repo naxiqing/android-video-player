@@ -5,6 +5,12 @@
 - 包名：`com.videoplayer.legacy`（可与主版本共存）
 - `minSdk = 1`，`targetSdk = 19`
 
+## v1.3.0 更新
+
+- 播放页改为**全屏横屏**：`FLAG_FULLSCREEN` + 横屏锁定 + VideoView 铺满整屏（不再被标题/按钮挤出黑边）
+- 标题 + 上一个/下一个/选集 收进顶部半透明浮层：单击画面显隐，播放时 4 秒自动隐藏；进度条/播放仍用系统 MediaController
+- 屏幕常亮（FLAG_KEEP_SCREEN_ON）
+
 ## v1.2.0 更新
 
 - 列表项加**预览封面**（`MediaMetadataRetriever` 截帧，仅 Android 2.3.3 / API 10+；独立 `LegacyThumbs` 类按需加载）与 **时长 · 大小** 副标题

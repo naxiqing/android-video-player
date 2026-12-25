@@ -3,9 +3,13 @@ package com.videoplayer.legacy;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.pm.ActivityInfo;
 import android.media.MediaPlayer;
 import android.os.Bundle;
+import android.os.Handler;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.MediaController;
 import android.widget.TextView;
@@ -13,21 +17,41 @@ import android.widget.Toast;
 import android.widget.VideoView;
 import java.util.ArrayList;
 
-/** 经典版播放页：VideoView + MediaController（都是 API 1 就有的），支持上一个/下一个/选集/续播/退出暂停。 */
+/**
+ * 经典版播放页：全屏横屏 + FLAG_FULLSCREEN（API 1）；
+ * VideoView 铺满整屏，标题/上一个/下一个/选集在顶部半透明浮层，单击屏幕显隐（播放时 4 秒自动隐藏），
+ * 底部进度条/播放由系统 MediaController 提供。
+ */
 public class LegacyPlayerActivity extends Activity implements View.OnClickListener {
 
     private VideoView videoView;
     private TextView titleView;
+    private View overlayTop;
     private ArrayList<String> paths;
     private ArrayList<String> titles;
     private int index = 0;
+    private final Handler handler = new Handler();
+    private float downX, downY;
+    private long downTime;
+
+    private final Runnable hideOverlay = new Runnable() {
+        public void run() {
+            overlayTop.setVisibility(View.GONE);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         setContentView(R.layout.activity_player);
         videoView = (VideoView) findViewById(R.id.video);
         titleView = (TextView) findViewById(R.id.title);
+        overlayTop = findViewById(R.id.overlayTop);
         Button prev = (Button) findViewById(R.id.prev);
         Button next = (Button) findViewById(R.id.next);
         Button episodes = (Button) findViewById(R.id.episodes);
@@ -57,6 +81,12 @@ public class LegacyPlayerActivity extends Activity implements View.OnClickListen
             }
         });
         playIndex(index);
+        scheduleHide();
+    }
+
+    private void scheduleHide() {
+        handler.removeCallbacks(hideOverlay);
+        handler.postDelayed(hideOverlay, 4000);
     }
 
     private void playIndex(int i) {
@@ -83,6 +113,7 @@ public class LegacyPlayerActivity extends Activity implements View.OnClickListen
                     if (target > 0) videoView.seekTo((int) target);
                 }
                 videoView.start();
+                scheduleHide();
             }
         });
     }
@@ -124,6 +155,29 @@ public class LegacyPlayerActivity extends Activity implements View.OnClickListen
         if (id == R.id.prev) playPrev();
         else if (id == R.id.next) playNext();
         else if (id == R.id.episodes) showEpisodes();
+        scheduleHide();
+    }
+
+    /** 单击视频画面：切换顶部浮层显隐。 */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+            downX = ev.getX();
+            downY = ev.getY();
+            downTime = System.currentTimeMillis();
+        } else if (ev.getAction() == MotionEvent.ACTION_UP) {
+            float dx = ev.getX() - downX;
+            float dy = ev.getY() - downY;
+            if (System.currentTimeMillis() - downTime < 300 && dx * dx + dy * dy < 400) {
+                if (overlayTop.getVisibility() == View.VISIBLE) {
+                    overlayTop.setVisibility(View.GONE);
+                } else {
+                    overlayTop.setVisibility(View.VISIBLE);
+                    scheduleHide();
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev);
     }
 
     private void saveAndPause() {
@@ -146,6 +200,7 @@ public class LegacyPlayerActivity extends Activity implements View.OnClickListen
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        handler.removeCallbacksAndMessages(null);
         try {
             videoView.stopPlayback();
         } catch (Exception e) {
