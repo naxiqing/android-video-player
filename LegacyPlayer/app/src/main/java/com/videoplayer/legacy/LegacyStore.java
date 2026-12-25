@@ -6,14 +6,20 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayList;
 
-/** 经典版存储：分组（含组内隐藏列表）、目录绑定、播放进度（全部 SharedPreferences + JSON，API 1 可用）。 */
+/** 存储：分组（导入条目 + 组内隐藏）、目录绑定、播放进度；纯 SharedPreferences + JSON，API 1 可用。 */
 public class LegacyStore {
 
     private static final String PREFS = "legacy_store";
 
+    public static class Entry {
+        public String uri;
+        public String title;
+    }
+
     public static class Group {
         public long id;
         public String name;
+        public ArrayList<Entry> entries = new ArrayList<Entry>();
         public ArrayList<String> hidden = new ArrayList<String>();
     }
 
@@ -26,6 +32,14 @@ public class LegacyStore {
         return c.getSharedPreferences(PREFS, 0);
     }
 
+    public static int sdkInt() {
+        try {
+            return Integer.parseInt(android.os.Build.VERSION.SDK);
+        } catch (Exception e) {
+            return 1;
+        }
+    }
+
     public static ArrayList<Group> loadGroups(Context c) {
         ArrayList<Group> out = new ArrayList<Group>();
         try {
@@ -35,13 +49,23 @@ public class LegacyStore {
                 Group g = new Group();
                 g.id = o.optLong("id");
                 g.name = o.optString("name");
+                JSONArray e = o.optJSONArray("entries");
+                if (e != null) {
+                    for (int j = 0; j < e.length(); j++) {
+                        JSONObject eo = e.getJSONObject(j);
+                        Entry en = new Entry();
+                        en.uri = eo.optString("uri");
+                        en.title = eo.optString("title");
+                        g.entries.add(en);
+                    }
+                }
                 JSONArray h = o.optJSONArray("hidden");
                 if (h != null) {
                     for (int j = 0; j < h.length(); j++) g.hidden.add(h.optString(j));
                 }
                 out.add(g);
             }
-        } catch (Exception e) {
+        } catch (Exception ex) {
         }
         return out;
     }
@@ -54,13 +78,22 @@ public class LegacyStore {
                 JSONObject o = new JSONObject();
                 o.put("id", g.id);
                 o.put("name", g.name);
+                JSONArray e = new JSONArray();
+                for (int j = 0; j < g.entries.size(); j++) {
+                    Entry en = g.entries.get(j);
+                    JSONObject eo = new JSONObject();
+                    eo.put("uri", en.uri);
+                    eo.put("title", en.title);
+                    e.put(eo);
+                }
+                o.put("entries", e);
                 JSONArray h = new JSONArray();
                 for (int j = 0; j < g.hidden.size(); j++) h.put(g.hidden.get(j));
                 o.put("hidden", h);
                 arr.put(o);
             }
             prefs(c).edit().putString("groups", arr.toString()).commit();
-        } catch (Exception e) {
+        } catch (Exception ex) {
         }
     }
 
@@ -75,7 +108,7 @@ public class LegacyStore {
                 d.groupId = o.optLong("groupId");
                 out.add(d);
             }
-        } catch (Exception e) {
+        } catch (Exception ex) {
         }
         return out;
     }
@@ -91,7 +124,7 @@ public class LegacyStore {
                 arr.put(o);
             }
             prefs(c).edit().putString("dirs", arr.toString()).commit();
-        } catch (Exception e) {
+        } catch (Exception ex) {
         }
     }
 

@@ -10,8 +10,8 @@ android {
         applicationId = "com.videoplayer.legacy"
         minSdk = 1
         targetSdk = 19
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     buildTypes {

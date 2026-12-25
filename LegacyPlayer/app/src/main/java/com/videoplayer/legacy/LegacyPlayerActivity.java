@@ -69,7 +69,11 @@ public class LegacyPlayerActivity extends Activity implements View.OnClickListen
         }
         final String path = paths.get(i);
         final long saved = LegacyStore.getProgress(this, path);
-        videoView.setVideoPath(path);
+        if (path.startsWith("content://")) {
+            videoView.setVideoURI(android.net.Uri.parse(path));
+        } else {
+            videoView.setVideoPath(path);
+        }
         videoView.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             public void onPrepared(MediaPlayer mp) {
                 if (saved > 3000) {
