@@ -5,6 +5,10 @@
 - 包名：`com.videoplayer.legacy`（可与主版本共存）
 - `minSdk = 1`，`targetSdk = 19`
 
+## v1.6.0 更新
+
+- 封面/时长增加**磁盘缓存**（`cacheDir/thumbs/<md5>.jpg` + `.meta`）：第二次启动直接读图，不再每次重建缩略图；截帧失败不落盘、下次可重试
+
 ## v1.5.0 更新
 
 - 启动时不再自动弹出输入法：主根布局 `focusableInTouchMode` 抢初始焦点 + 清单 `windowSoftInputMode="stateHidden"` + 代码 `requestFocus`

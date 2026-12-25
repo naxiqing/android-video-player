@@ -5,7 +5,7 @@
 | 版本 | 目录 | 最低系统 | 技术栈 | APK |
 |---|---|---|---|---|
 | **标准版**（推荐） | [`VideoPlayer/`](VideoPlayer/) | Android 5.0（API 21+） | Kotlin · AndroidX · Media3 ExoPlayer · Material 3 | `视频播放器-v1.19.2.apk` |
-| **经典安卓版本兼容** | [`经典安卓版本兼容/`](经典安卓版本兼容/) | Android 1.0 ~ 4.4（API 1 ~ 19） | 纯 Java · 仅系统框架 API（VideoView/MediaPlayer） | `LegacyCompat-Android1-4.4-v1.5.0.apk`（发布页显示名“经典安卓版本兼容-v1.5.0.apk”） |
+| **经典安卓版本兼容** | [`经典安卓版本兼容/`](经典安卓版本兼容/) | Android 1.0 ~ 4.4（API 1 ~ 19） | 纯 Java · 仅系统框架 API（VideoView/MediaPlayer） | `LegacyCompat-Android1-4.4-v1.6.0.apk`（发布页显示名“经典安卓版本兼容-v1.6.0.apk”） |
 
 两个版本包名不同（`com.videoplayer.local` / `com.videoplayer.legacy`），可同时安装。
 
